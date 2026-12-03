@@ -1,0 +1,59 @@
+.eyebrow {
+    margin: 1em 0;
+    letter-spacing: .09em;
+    font-size: .76rem;
+    color: var(--cb-accent)
+}
+
+p.eyebrow {
+    font-weight: 750
+}
+
+.eyebrow ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0
+}
+
+nav.eyebrow {
+    font-weight: 300
+}
+
+nav.eyebrow [aria-current="page"] {
+    font-weight: 500
+}
+
+.eyebrow li {
+    display: flex;
+    align-items: center
+}
+
+.eyebrow li + li + li::before {
+    content: "\00BB";
+    margin: 0 .4em
+}
+
+.eyebrow .icon-home {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none
+}
+
+.eyebrow .icon-home:before {
+    width: auto;
+    margin: 0 .35em 0 0;
+    font-size: 1.5em;
+    line-height: 1;
+    text-decoration: none
+}
+
+.eyebrow a {
+    color: inherit
+}
+
+nav.eyebrow a {
+    text-decoration: none
+}

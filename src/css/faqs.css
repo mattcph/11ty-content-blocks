@@ -1,0 +1,83 @@
+.faqs details {
+    margin: 0 0 3px
+}
+
+.faqs details:last-child {
+    margin-bottom: 0
+}
+
+.faqs summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem 1.15rem;
+    background: #10A096;
+    color: #fff;
+    font-size: 1.36rem;
+    font-weight: 500;
+    line-height: 1.3;
+    list-style: none;
+    cursor: pointer;
+    transition: background-color .3s ease
+}
+
+.faqs summary::-webkit-details-marker {
+    display: none
+}
+
+.faqs summary::after {
+    content: "+";
+    flex: none;
+    width: 1.1rem;
+    font-size: 1.6rem;
+    font-weight: 300;
+    line-height: .8;
+    text-align: center;
+    transition: transform .3s ease
+}
+
+.faqs summary:hover,
+.faqs details.open summary {
+    background: #37716C
+}
+
+.faqs details.open summary::after {
+    transform: rotate(45deg)
+}
+
+.faqs details:not([open]) > div {
+    display: none
+}
+
+.js .faqs details[open] > div {
+    display: block;
+    height: 0;
+    overflow: clip;
+    interpolate-size: allow-keywords;
+    transition: height .4s cubic-bezier(.22, 1, .36, 1)
+}
+
+.js .faqs details.open > div {
+    height: auto
+}
+
+.faqs details > div > div {
+    padding: 1rem 1.15rem 1.15rem;
+    background: #F9F7F4;
+    color: #696969
+}
+
+.faqs details p:last-child {
+    margin-bottom: 0
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  .faqs summary,
+      .faqs summary::after,
+      .js .faqs details[open] > div {
+          transition: none
+      }
+
+}

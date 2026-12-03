@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} - Content blocks demo</title>
+<meta name="description" content="{{ description or title }}">
+<link rel="stylesheet" href="/assets/css/link-classes.css">
+<link rel="stylesheet" href="/assets/demo.css">
+</head>
+<body>
+<header class="site-header"><div class="container header-inner">
+<a class="brand" href="/">Content blocks</a>
+<button type="button" class="nav-menu" aria-expanded="false" aria-controls="site-nav"><span class="nav-menu-bars" aria-hidden="true"></span><span class="nav-menu-text">Menu</span></button>
+</div>
+{% contentBlocksNavigation %}</header>
+<main id="main" class="container">
+<div class="hero">{% contentBlocksBreadcrumbs %}</div>
+<div class="prose">{{ content | safe }}</div>
+</main>
+<script src="/assets/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.sand svg {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-inline: auto;
+    color: var(--cb-accent)
+}
+
+.sand p {
+    margin: 0
+}

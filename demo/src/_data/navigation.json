@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Blocks",
+    "url": "/blocks/",
+    "summary": "Every block the content blocks provide, with its Markdown beside it.",
+    "children": [
+      { "title": "All blocks", "url": "/blocks/", "summary": "Columns, band, sand rows, faqs, table and button." },
+      { "title": "Cards", "url": "/blocks/cards/", "summary": "Card files rendered into a page." }
+    ]
+  },
+  {
+    "title": "Guide",
+    "url": "/guide/",
+    "summary": "How a site uses the content blocks.",
+    "children": [
+      { "title": "Install", "url": "/guide/install/", "summary": "Add the package and call it from the Eleventy config." }
+    ]
+  },
+  { "title": "Home", "url": "/" }
+]

@@ -1,0 +1,9 @@
+{% set crumbs = collections.all | breadcrumbs(page.url, title, navigation) %}
+{% set homeEyebrow = "" %}
+{% if page.url == "/" %}{% set homeEyebrow = eyebrow or "Welcome to the OCA Alliance" %}{% endif %}
+{% if homeEyebrow %}<nav class="eyebrow" aria-label="Breadcrumb"><ol>
+<li><a class="icon-home" href="/"><span class="visually-hidden">Home</span></a></li><li><span aria-current="page">{{ homeEyebrow | escape }}</span></li>
+</ol></nav>
+{% elif crumbs.length %}<nav class="eyebrow" aria-label="Breadcrumb"><ol>
+{% for crumb in crumbs %}<li>{% if crumb.url == "/" and crumb.current %}<span class="icon-home" aria-current="page"><span class="visually-hidden">Home</span></span>{% elif crumb.url == "/" %}<a class="icon-home" href="/"><span class="visually-hidden">Home</span></a>{% elif crumb.current %}<span aria-current="page">{{ crumb.title | escape }}</span>{% else %}<a href="{{ crumb.url }}">{{ crumb.title | escape }}</a>{% endif %}</li>{% endfor %}
+</ol></nav>{% endif %}

@@ -1,0 +1,35 @@
+.band {
+    margin: 3rem calc(50% - 50vw) 2.5rem;
+    padding: 4.5rem max(1.5rem, calc((100vw - var(--cb-width)) / 2 + 1.5rem));
+    background: var(--cb-accent);
+    color: #fff;
+    text-align: center
+}
+
+.band img {
+    width: min(100%, 68rem);
+    height: auto;
+    margin: .5rem auto 2.5rem
+}
+
+.band .button {
+    border-color: #fff;
+    background: transparent;
+    color: #fff;
+    box-shadow: none
+}
+
+.band .button:hover,
+.band .button:focus-visible,
+.band .button:active {
+    background: #fff;
+    color: var(--cb-accent)
+}
+
+@media (max-width:650px) {
+
+  .band {
+          padding-inline: 1rem
+      }
+
+}

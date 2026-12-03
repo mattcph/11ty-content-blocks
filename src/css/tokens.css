@@ -1,0 +1,13 @@
+/* The theme. A site sets these custom properties after it loads this file; the defaults below are what the demo shows. */
+:root {
+    --cb-ink: #172f42;
+    --cb-muted: #506775;
+    --cb-accent: #36706C;
+    --cb-action: #172f42;
+    --cb-action-hover: #234864;
+    --cb-paper: #fff;
+    --cb-wash: #f3f7f9;
+    --cb-line: #d4dfe5;
+    --cb-radius: .65rem;
+    --cb-width: 1350px;
+}

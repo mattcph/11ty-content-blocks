@@ -1,0 +1,104 @@
+.grid-2,
+.grid-3 {
+    display: grid;
+    gap: 1.5rem 2rem;
+    margin: 1.5rem 0 2.5rem
+}
+
+.grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start
+}
+
+.grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 2rem 0
+}
+
+.grid-4,
+.grid-5 {
+    display: grid;
+    gap: 1.5rem 2rem;
+    margin: 2rem 0;
+    text-align: center
+}
+
+.grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+}
+
+.grid-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr))
+}
+
+.grid-2 img,
+.grid-3 img,
+.grid-4 img,
+.grid-5 img {
+    display: block;
+    width: 100%;
+    height: auto
+}
+
+.grid-2 .grid-2 {
+    text-align: center
+}
+
+.grid-2 .grid-2 img {
+    width: 7rem;
+    margin-inline: auto
+}
+
+.grid-3 article a:has(img) {
+    display: block
+}
+
+.grid-3 article p,
+.grid-3 article ul {
+    margin: 0 0 .7rem
+}
+
+.grid-2:has(> .sand) {
+    align-items: center
+}
+
+.grid-2 > .sand {
+    padding: 1.5rem 1.75rem;
+    background: #f9f7f4
+}
+
+.grid-2 h5 {
+    margin: 0 0 .8rem
+}
+
+.grid-2 ul {
+    margin: 0
+}
+
+.grid-2.sand {
+    align-items: center;
+    margin: 0 0 1rem;
+    padding: 1.25rem 1.5rem;
+    background: #f9f7f4
+}
+
+.band .grid-3 img,
+.band .grid-4 img,
+.band .grid-5 img {
+    width: 100%;
+    max-width: 16rem;
+    height: 7rem;
+    margin: 0 auto 1rem;
+    object-fit: contain
+}
+
+@media (max-width:799px) {
+
+  .grid-2,
+      .grid-3,
+      .grid-4,
+      .grid-5 {
+          grid-template-columns: 1fr
+      }
+
+}

@@ -1,0 +1,18 @@
+---
+title: Cards
+description: A card is a Markdown file a template renders into a page.
+permalink: /blocks/cards/
+layout: layout.njk
+---
+<h1>Cards</h1>
+
+<p>A card is a Markdown file in a <code>_slots</code> folder. A template names it, and <code>renderMarkdownFile</code> turns it into HTML with the same rules as a page.</p>
+
+{% set files = ["src/pages/_slots/card.md", "src/pages/_slots/card.md", "src/pages/_slots/card.md"] %}
+<div class="grid-3">
+{% for file in files %}
+  <article>
+    {{ file | renderMarkdownFile | safe }}
+  </article>
+{% endfor %}
+</div>

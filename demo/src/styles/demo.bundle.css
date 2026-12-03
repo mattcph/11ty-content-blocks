@@ -1,0 +1,3 @@
+/* The demo's stylesheet: the content blocks, then the few rules a site writes itself (the page frame and the header the menu sits in). */
+@import "11ty-content-blocks/css";
+@import "./frame.css";

@@ -1,0 +1,9 @@
+<nav class="nav-bar" id="site-nav" aria-label="Main navigation"><ul class="nav-list">
+{% for item in navigation %}
+<li class="nav-item"><span class="nav-control"><a href="{{ item.url }}"{% if page.url == item.url or navSection == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>{% if item.children.length %}<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-{{ loop.index }}"><span class="visually-hidden">Show {{ item.title | escape }} links</span></button>{% endif %}</span>{% if item.children.length %}
+<div class="nav-panel" id="nav-{{ loop.index }}">
+<a class="nav-overview" href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}><span class="nav-overview-copy"><span class="nav-kicker">Overview</span>{% if item.summary %}<span class="nav-overview-text">{{ item.summary | escape }}</span>{% endif %}</span>{% if item.image %}<img src="{{ item.image }}" alt="{{ item.imageAlt | escape }}" width="601" height="234">{% endif %}</a>
+<ul class="nav-links">
+{% for child in item.children %}<li><a{% if child.icon %} class="{{ child.icon | escape }}"{% endif %} href="{{ child.url }}"{% if page.url == child.url %} aria-current="page"{% endif %}><span class="nav-link-copy"><span class="nav-link-title">{{ child.title | escape }}</span>{% if child.summary %}<span class="nav-strap">{{ child.summary | escape }}</span>{% endif %}</span></a></li>
+{% endfor %}</ul></div>{% endif %}</li>
+{% endfor %}</ul></nav>

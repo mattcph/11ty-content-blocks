@@ -1,0 +1,47 @@
+{
+  "name": "11ty-content-blocks",
+  "version": "0.1.0",
+  "description": "Content blocks for Eleventy sites: the ::: fences in Markdown, their CSS and JavaScript, and a navigation menu with breadcrumbs.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.mjs",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./css": "./src/css/index.css",
+    "./js": "./src/js/index.js",
+    "./templates/*": "./src/templates/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/css",
+    "src/js",
+    "src/templates"
+  ],
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "npm run build && npm run typecheck && node --test \"test/*.test.mjs\"",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "js-yaml": "4.3.2",
+    "markdown-it": "14.3.3",
+    "nunjucks": "npm:@11ty/nunjucks@3.3.0"
+  },
+  "peerDependencies": {
+    "@11ty/eleventy": ">=3.0.0"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.7",
+    "@types/js-yaml": "4.0.9",
+    "@types/markdown-it": "14.2.0",
+    "@types/node": "22.20.3",
+    "typescript": "^5.9.0",
+    "@types/nunjucks": "3.2.6"
+  }
+}

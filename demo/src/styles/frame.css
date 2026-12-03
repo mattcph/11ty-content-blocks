@@ -1,0 +1,15 @@
+/* What the content blocks expect the site to provide: a header element with the class site-header that holds the menu button and the
+   navigation, a .container for the page width, and the page's own type. Everything else comes from the content blocks. */
+:root { font-family: system-ui, sans-serif; color: var(--cb-ink); background: var(--cb-paper); line-height: 1.6 }
+* { box-sizing: border-box }
+body { margin: 0 }
+a { color: var(--cb-accent) }
+.container { max-width: var(--cb-width); margin: auto; padding: 0 1.5rem }
+.site-header { position: relative; z-index: 3; border-bottom: 1px solid var(--cb-line); background: var(--cb-wash) }
+.header-inner { display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; padding-bottom: 1rem }
+.brand { font-weight: 700; font-size: 1.3rem; color: var(--cb-ink); text-decoration: none }
+.prose { padding-bottom: 3rem }
+main h1 { font-size: 2.2rem; margin: 1.2rem 0 .6rem }
+main h2 { font-size: 1.5rem; margin: 2rem 0 .6rem }
+main h3 { font-size: 1.2rem; margin: 1.2rem 0 .4rem }
+pre { background: var(--cb-wash); padding: 1rem; overflow: auto; border: 1px solid var(--cb-line); border-radius: var(--cb-radius) }

@@ -1,0 +1,25 @@
+.data {
+    width: 100%;
+    border-collapse: collapse;
+    color: #000;
+    font-size: 1.02rem
+}
+
+.data th {
+    padding: .9rem 1rem;
+    background: var(--cb-accent);
+    color: #fff;
+    font-weight: 600;
+    text-align: left
+}
+
+.data td {
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--cb-line);
+    vertical-align: top
+}
+
+.data td:first-child {
+    font-weight: 600;
+    white-space: nowrap
+}
