@@ -108,6 +108,3 @@ npm run build  # tsc: src/**/*.mts to dist/
 
 The source is TypeScript in `src/`. The built JavaScript in `dist/` is committed so that a site can install the package straight from Git with no build step. Run `npm run build` and commit `dist/` with any change to `src/`.
 
-## Licence
-
-Not chosen yet. Add a licence file before the package is shared outside the people who own it.
