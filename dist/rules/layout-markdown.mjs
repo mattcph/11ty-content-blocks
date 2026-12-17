@@ -226,9 +226,11 @@ function markBlankTarget(state, silent) {
     state.pos += blankTarget.length;
     return true;
 }
+// The line counts from the start of the text, below the front matter, as the build's other messages do.
 const noteGapsFixed = (gaps, file) => {
-    for (const gap of gaps)
-        console.warn(`Note: ${file ? `${file}, ` : ''}line ${gap.line}: ${gap.message.replace(/^Leave a blank line/, 'a blank line is missing')} Built as if it were there; the editor adds it when the page is saved.`);
+    for (const gap of gaps) {
+        console.warn(`Note: ${file ? `${file}: ` : ''}${gap.message.replace(/^Leave a blank line/, 'a blank line is missing').replace(/\.$/, '')} (line ${gap.line} of the text, below the front matter). Built as if it were there; the editor adds it when the page is saved.`);
+    }
 };
 export function layoutMarkdown(md, options = {}) {
     const linkClassNames = new Set(options.linkClasses || []);
