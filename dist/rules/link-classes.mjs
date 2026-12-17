@@ -21,6 +21,26 @@ export function linkClassOptions(css) {
     }
     return options;
 }
+// A name an editor sees for a style, written in the CSS in a comment just before its rule: `/* scms: "Sponsor button" */ .myButton { … }`.
+// The label goes with the first class-only selector of the rule that follows (`.a.b` is the style "a b"). Only that comment form counts, so an
+// ordinary comment is never taken for a label.
+export function linkClassLabels(css) {
+    const labels = {};
+    for (const match of String(css ?? '').matchAll(/\/\*\s*scms:\s*"([^"\n]+)"\s*\*\/\s*([^{}]*)\{/g)) {
+        const [, label = '', selectors = ''] = match;
+        const first = selectors.split(',').map((part) => part.trim()).find((part) => optionSelector.test(part));
+        if (!first)
+            continue;
+        const name = first.slice(1).split('.').join(' ');
+        if (!(name in labels) && label.trim())
+            labels[name] = label.trim();
+    }
+    return labels;
+}
+export function readLinkClassLabels(sourceDir) {
+    const file = join(sourceDir, 'assets', 'css', 'link-classes.css');
+    return existsSync(file) ? linkClassLabels(readFileSync(file, 'utf8')) : {};
+}
 // The link styles a site offers are the class-only selectors in `<source>/assets/css/link-classes.css`.
 // A site without that file offers none.
 export function readLinkClassOptions(sourceDir) {

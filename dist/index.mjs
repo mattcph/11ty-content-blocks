@@ -10,7 +10,7 @@ export { blockGapText, fixBlockGaps, gapsInTokens } from './rules/block-gaps.mjs
 export { buildBreadcrumbs } from './rules/breadcrumbs.mjs';
 export { createMarkdown, slotDirectories, slotGlob } from './rules/blocks.mjs';
 export { layoutMarkdown } from './rules/layout-markdown.mjs';
-export { blockClassOptions, readBlockClassOptions, readLinkClassOptions } from './rules/link-classes.mjs';
+export { blockClassOptions, linkClassLabels, readBlockClassOptions, readLinkClassLabels, readLinkClassOptions } from './rules/link-classes.mjs';
 export { escapeMarkdownTags, markdownTags } from './rules/include-tags.mjs';
 // Bumped when a change needs a different call (an option renamed, an export gone), so a site can tell its config is out of step.
 export const contentBlocksInterface = 1;
@@ -26,7 +26,7 @@ export function navigationComponents(config) {
     const component = componentRenderer({ breadcrumbs: (collection, url, title, navigation) => buildBreadcrumbs({
             url, title, pages: collection.map((item) => ({ url: item.url, title: item.data.title })), labels: navigationLabels(navigation)
         }) });
-    config.addShortcode('contentBlocksNavigation', function () { return component('navigation.njk', this.ctx ?? {}); });
+    config.addShortcode('contentBlocksNavigation', function (options) { return component('navigation.njk', { ...(this.ctx ?? {}), navOptions: options ?? {} }); });
     config.addShortcode('contentBlocksBreadcrumbs', function () { return component('breadcrumbs.njk', this.ctx ?? {}); });
 }
 // Adds the content blocks to a site's Eleventy config: the `:::` fences and link rules in Markdown, the `markdown` paired shortcode, the

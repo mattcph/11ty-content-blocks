@@ -88,7 +88,8 @@ The CSS has no `@layer`, so it behaves as ordinary rules. A site that wants its 
 - A `header` element with the class `site-header` that holds the menu button (`.nav-menu`) and `{% contentBlocksNavigation %}`. The menu script finds the menu through that header. The demo's `src/_includes/layout.njk` shows the markup.
 - A `.container` for the page width, and the page's own type and spacing.
 - `navigation` data: a list of `{ title, url, summary?, image?, children: [{ title, url, summary?, icon? }] }`.
-- For a link style such as `button button-cta`, a file `src/assets/css/link-classes.css` that declares it, as a selector made only of classes. The Markdown rules accept only the link classes that file declares.
+- For a link style such as `button button-cta`, a file `src/assets/css/link-classes.css` that declares it, as a selector made only of classes. The Markdown rules accept only the link classes that file declares. A comment just before a rule gives its style a name for editors, in place of the CSS name: `/* scms: "Sponsor button" */ .myButton { … }` (`readLinkClassLabels(srcDir)` reads them; a rule without one shows its class names).
+- The menu takes options for a theme that already has its own behaviour and names: `{% contentBlocksNavigation { sectionOnly: true, activeClass: "active", activeItemClass: "current-menu-item" } %}`. `sectionOnly` shows a top-level item's own links (and its toggle button) only on the pages of its section: the item's own page, or a page whose `navSection` is the item. `activeClass` goes on the link of the current page and of the current section, `activeItemClass` on its `li`; `aria-current="page"` is always set. With no options the menu is as before.
 
 ### Block classes
 

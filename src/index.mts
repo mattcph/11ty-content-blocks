@@ -14,7 +14,7 @@ export type { BlockGap, BlockGapFix } from './rules/block-gaps.mjs';
 export { buildBreadcrumbs } from './rules/breadcrumbs.mjs';
 export { createMarkdown, slotDirectories, slotGlob } from './rules/blocks.mjs';
 export { layoutMarkdown } from './rules/layout-markdown.mjs';
-export { blockClassOptions, readBlockClassOptions, readLinkClassOptions } from './rules/link-classes.mjs';
+export { blockClassOptions, linkClassLabels, readBlockClassOptions, readLinkClassLabels, readLinkClassOptions } from './rules/link-classes.mjs';
 export { escapeMarkdownTags, markdownTags } from './rules/include-tags.mjs';
 
 // The subset of Eleventy's configuration API the blocks use.
@@ -55,6 +55,11 @@ function navigationLabels(items: unknown): SiteLabel[] {
   ] : []) : [];
 }
 
+// What `{% contentBlocksNavigation { … } %}` takes. `sectionOnly` shows a top-level item's own links only on the pages of its section (the page
+// itself, or a page whose `navSection` is the item). `activeClass` is put on the link of the current page or section, and `activeItemClass` on its
+// `li`, for a theme that styles its own names (`active`, `current-menu-item`); `aria-current` is always set.
+export interface NavigationOptions { sectionOnly?: boolean; activeClass?: string; activeItemClass?: string }
+
 // The navigation menu and the breadcrumb trail on their own, for a build that already has the Markdown rules from elsewhere (an editor that
 // brings its own). Their markup is in templates/*.njk and is rendered with the page's own data, so a site calls `{% contentBlocksNavigation %}`
 // where the menu goes and `{% contentBlocksBreadcrumbs %}` where the trail goes.
@@ -62,7 +67,7 @@ export function navigationComponents(config: Pick<ContentBlocksConfig, 'addShort
   const component = componentRenderer({ breadcrumbs: (collection: readonly CollectionEntry[], url: unknown, title: unknown, navigation: unknown) => buildBreadcrumbs({
     url, title, pages: collection.map((item) => ({ url: item.url, title: item.data.title })), labels: navigationLabels(navigation)
   }) });
-  config.addShortcode('contentBlocksNavigation', function () { return component('navigation.njk', this.ctx ?? {}); });
+  config.addShortcode('contentBlocksNavigation', function (options?: NavigationOptions) { return component('navigation.njk', { ...(this.ctx ?? {}), navOptions: options ?? {} }); });
   config.addShortcode('contentBlocksBreadcrumbs', function () { return component('breadcrumbs.njk', this.ctx ?? {}); });
 }
 
