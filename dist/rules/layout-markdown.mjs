@@ -1,4 +1,4 @@
-import { blockGapText, gapsInTokens } from './block-gaps.mjs';
+import { blockGapText, fixBlockGaps, gapsInTokens } from './block-gaps.mjs';
 import { isRecord } from './values.mjs';
 const NAMES = new Set(["columns", "band", "sand", "faqs", "table", "button"]);
 const ICONS = {
@@ -226,8 +226,10 @@ function markBlankTarget(state, silent) {
     state.pos += blankTarget.length;
     return true;
 }
-// `linkClasses` are the styles a link may take (`{class=button button-cta}`); `blockClasses` are the class names a fence or an image may take
-// (`::: band .hero`, `![alt](src){class=rounded}`). Both come from the site's own stylesheets, so a class the site does not declare is never written.
+const noteGapsFixed = (gaps, file) => {
+    for (const gap of gaps)
+        console.warn(`Note: ${file ? `${file}, ` : ''}line ${gap.line}: ${gap.message.replace(/^Leave a blank line/, 'a blank line is missing')} Built as if it were there; the editor adds it when the page is saved.`);
+};
 export function layoutMarkdown(md, options = {}) {
     const linkClassNames = new Set(options.linkClasses || []);
     const blockClassNames = new Set(options.blockClasses || []);
@@ -277,6 +279,30 @@ export function layoutMarkdown(md, options = {}) {
         if (gap)
             throw new Error(blockGapText(gap));
     });
+    // A fence or styled link glued to the text above it is built as if a blank line were there, and the page says so in a note. A gap a
+    // blank line does not fix still stops the build (above). A render inside a render (a band's text) is not looked at again.
+    const render = md.render.bind(md);
+    let inside = false;
+    md.render = (source, env) => {
+        const quiet = isRecord(env) && env.blockGapsQuiet;
+        if (inside || quiet || !(source.includes(':::') || source.includes('{class=')))
+            return render(source, env);
+        inside = true;
+        try {
+            const { text, fixed, left } = fixBlockGaps(source, (part) => md.parse(part, { blockGapsQuiet: true }));
+            // Something a blank line does not fix: the text as it was written is built, and stops with the gap in the lines the writer sees.
+            if (left.length)
+                return render(source, env);
+            if (fixed.length) {
+                const page = isRecord(env) && isRecord(env.page) && typeof env.page.inputPath === 'string' ? env.page.inputPath : '';
+                (options.onGapFixed ?? noteGapsFixed)(fixed, page);
+            }
+            return render(text, env);
+        }
+        finally {
+            inside = false;
+        }
+    };
     md.core.ruler.after('inline', 'unwrap_classed_link', unwrapLoneClassedLinks);
     md.inline.ruler.after('link', 'link_class', linkClassRule(linkClassNames));
     md.inline.ruler.after('link_class', 'link_blank_target', markBlankTarget);

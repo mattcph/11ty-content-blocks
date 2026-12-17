@@ -8,7 +8,7 @@ It works with Eleventy 3 and Node 22 or later. It does not need any other servic
 
 | Part | What it does |
 | --- | --- |
-| Markdown rules | `::: columns`, `::: column`, `::: band`, `::: sand`, `::: faqs`, `::: table`, `::: button`, links that open in a new tab (`{target=_blank}`), link styles and block classes named in the site's own CSS, and a report of any fence that is not set off by blank lines. |
+| Markdown rules | `::: columns`, `::: column`, `::: band`, `::: sand`, `::: faqs`, `::: table`, `::: button`, links that open in a new tab (`{target=_blank}`), link styles and block classes named in the site's own CSS, and a check that a fence or a styled link is set off by blank lines: one that touches the text above it is built as if the blank line were there, with a note (`fixBlockGaps` gives the fixed text), and a gap a blank line does not fix stops the build. |
 | Card files | A Markdown file in a `_slots` folder that a template renders into a page with the `renderMarkdownFile` filter. |
 | Navigation | `{% contentBlocksNavigation %}` prints the menu from the site's `navigation` data, and `{% contentBlocksBreadcrumbs %}` prints the trail. |
 | CSS | `11ty-content-blocks/css`: the blocks, the menu and the trail, themed with `--cb-*` custom properties. |

@@ -158,3 +158,25 @@ export function gapsInTokens(tokens, parse, offset = 0) {
 export function blockGapText(gap) {
     return gap ? `Line ${gap.line}: ${gap.message}` : '';
 }
+// A fence or a styled link that touches the text above it is part of that paragraph. The fix is always the same: a blank line before
+// it. Raw HTML glued to text still builds as it is (an adopted site may have it), so it is not touched. A fix can uncover another
+// (a fence inside a fence), so this goes round again until nothing moves.
+export function fixBlockGaps(source, parse) {
+    let text = source;
+    let fixed = [];
+    for (let pass = 0; pass < 8; pass += 1) {
+        const gaps = gapsInTokens(parse(text), parse).filter((gap) => !gap.html);
+        const lines = text.split('\n');
+        const at = [...new Set(gaps.map((gap) => gap.line))]
+            .filter((line) => line > 1 && (lines[line - 2] ?? '').trim() !== '')
+            .sort((first, second) => second - first);
+        if (at.length === 0)
+            return { text, fixed, left: gaps };
+        if (pass === 0)
+            fixed = gaps.filter((gap) => at.includes(gap.line));
+        for (const line of at)
+            lines.splice(line - 1, 0, '');
+        text = lines.join('\n');
+    }
+    return { text, fixed, left: gapsInTokens(parse(text), parse).filter((gap) => !gap.html) };
+}

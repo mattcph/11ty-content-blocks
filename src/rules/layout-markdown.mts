@@ -1,4 +1,5 @@
-import { blockGapText, gapsInTokens } from './block-gaps.mjs';
+import { blockGapText, fixBlockGaps, gapsInTokens } from './block-gaps.mjs';
+import type { BlockGap } from './block-gaps.mjs';
 import type MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
 import type StateBlock from 'markdown-it/lib/rules_block/state_block.mjs';
@@ -222,7 +223,18 @@ function markBlankTarget(state: StateInline, silent: boolean) {
 
 // `linkClasses` are the styles a link may take (`{class=button button-cta}`); `blockClasses` are the class names a fence or an image may take
 // (`::: band .hero`, `![alt](src){class=rounded}`). Both come from the site's own stylesheets, so a class the site does not declare is never written.
-export function layoutMarkdown(md: MarkdownIt, options: { linkClasses?: readonly string[]; blockClasses?: readonly string[] } = {}) {
+export interface LayoutMarkdownOptions {
+  linkClasses?: readonly string[];
+  blockClasses?: readonly string[];
+  // Told when a blank line was missing and the text was built as if it were there. The default is a note on the console.
+  onGapFixed?: (gaps: readonly BlockGap[], file: string) => void;
+}
+
+const noteGapsFixed = (gaps: readonly BlockGap[], file: string) => {
+  for (const gap of gaps) console.warn(`Note: ${file ? `${file}, ` : ''}line ${gap.line}: ${gap.message.replace(/^Leave a blank line/, 'a blank line is missing')} Built as if it were there; the editor adds it when the page is saved.`);
+};
+
+export function layoutMarkdown(md: MarkdownIt, options: LayoutMarkdownOptions = {}) {
   const linkClassNames = new Set(options.linkClasses || []);
   const blockClassNames: ReadonlySet<string> = new Set(options.blockClasses || []);
   md.block.ruler.before("fence", "layout_block", (state, startLine, endLine, silent) => {
@@ -264,6 +276,27 @@ export function layoutMarkdown(md: MarkdownIt, options: { linkClasses?: readonly
     const gap = gapsInTokens(state.tokens, parse).find((found) => !found.html);
     if (gap) throw new Error(blockGapText(gap));
   });
+  // A fence or styled link glued to the text above it is built as if a blank line were there, and the page says so in a note. A gap a
+  // blank line does not fix still stops the build (above). A render inside a render (a band's text) is not looked at again.
+  const render = md.render.bind(md);
+  let inside = false;
+  md.render = (source: string, env?: unknown) => {
+    const quiet = isRecord(env) && env.blockGapsQuiet;
+    if (inside || quiet || !(source.includes(':::') || source.includes('{class='))) return render(source, env);
+    inside = true;
+    try {
+      const { text, fixed, left } = fixBlockGaps(source, (part) => md.parse(part, { blockGapsQuiet: true }));
+      // Something a blank line does not fix: the text as it was written is built, and stops with the gap in the lines the writer sees.
+      if (left.length) return render(source, env);
+      if (fixed.length) {
+        const page = isRecord(env) && isRecord(env.page) && typeof env.page.inputPath === 'string' ? env.page.inputPath : '';
+        (options.onGapFixed ?? noteGapsFixed)(fixed, page);
+      }
+      return render(text, env);
+    } finally {
+      inside = false;
+    }
+  };
   md.core.ruler.after('inline', 'unwrap_classed_link', unwrapLoneClassedLinks);
   md.inline.ruler.after('link', 'link_class', linkClassRule(linkClassNames));
   md.inline.ruler.after('link_class', 'link_blank_target', markBlankTarget);

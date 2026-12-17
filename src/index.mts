@@ -9,7 +9,8 @@ import { isList, isRecord } from './rules/values.mjs';
 
 export { bundleAssets, leftoverImports } from './bundle.mjs';
 export type { BundleOptions } from './bundle.mjs';
-export { blockGapText, gapsInTokens } from './rules/block-gaps.mjs';
+export { blockGapText, fixBlockGaps, gapsInTokens } from './rules/block-gaps.mjs';
+export type { BlockGap, BlockGapFix } from './rules/block-gaps.mjs';
 export { buildBreadcrumbs } from './rules/breadcrumbs.mjs';
 export { createMarkdown, slotDirectories, slotGlob } from './rules/blocks.mjs';
 export { layoutMarkdown } from './rules/layout-markdown.mjs';

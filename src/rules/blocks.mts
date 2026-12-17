@@ -1,8 +1,8 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import MarkdownIt from 'markdown-it';
-import { gapsInTokens } from './block-gaps.mjs';
-import { layoutMarkdown } from './layout-markdown.mjs';
+import { fixBlockGaps, gapsInTokens } from './block-gaps.mjs';
+import { layoutMarkdown, type LayoutMarkdownOptions } from './layout-markdown.mjs';
 import { readBlockSync } from './block-reader.mjs';
 
 // The Eleventy glob for card files (`_slots`), which are rendered into pages and are not pages.
@@ -30,15 +30,19 @@ export function slotDirectories(sourceDir: string) {
 }
 
 // One renderer per site: the class names a link, a fence or an image may carry come from that site's own stylesheets.
-export function createMarkdown({ linkClasses = [], blockClasses = [] }: { linkClasses?: readonly string[]; blockClasses?: readonly string[] } = {}) {
-  const markdown = MarkdownIt({ html: true }).use(layoutMarkdown, { linkClasses, blockClasses });
+export function createMarkdown({ linkClasses = [], blockClasses = [], onGapFixed }: LayoutMarkdownOptions = {}) {
+  const markdown = MarkdownIt({ html: true }).use(layoutMarkdown, { linkClasses, blockClasses, ...(onGapFixed ? { onGapFixed } : {}) });
   return {
     markdown,
-    render: (source: unknown) => markdown.render(String(source ?? '')),
+    render: (source: unknown, env?: unknown) => markdown.render(String(source ?? ''), env),
     blockGaps(source: unknown) {
       const parse = (text: string) => markdown.parse(text, { blockGapsQuiet: true });
       return gapsInTokens(parse(String(source ?? '')), parse);
     },
-    renderBlock: (site: { src: string; srcDir: string }, filePath: unknown) => markdown.render(readBlockSync(site, filePath).body)
+    // The text with the blank lines a fence or styled link needs put in (what the build does as well), and what could not be fixed.
+    blockGapFix(source: unknown) {
+      return fixBlockGaps(String(source ?? ''), (text: string) => markdown.parse(text, { blockGapsQuiet: true }));
+    },
+    renderBlock: (site: { src: string; srcDir: string }, filePath: unknown) => markdown.render(readBlockSync(site, filePath).body, { page: { inputPath: String(filePath ?? '') } })
   };
 }

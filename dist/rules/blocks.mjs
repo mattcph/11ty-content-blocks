@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import MarkdownIt from 'markdown-it';
-import { gapsInTokens } from './block-gaps.mjs';
+import { fixBlockGaps, gapsInTokens } from './block-gaps.mjs';
 import { layoutMarkdown } from './layout-markdown.mjs';
 import { readBlockSync } from './block-reader.mjs';
 // The Eleventy glob for card files (`_slots`), which are rendered into pages and are not pages.
@@ -31,15 +31,19 @@ export function slotDirectories(sourceDir) {
     return found;
 }
 // One renderer per site: the class names a link, a fence or an image may carry come from that site's own stylesheets.
-export function createMarkdown({ linkClasses = [], blockClasses = [] } = {}) {
-    const markdown = MarkdownIt({ html: true }).use(layoutMarkdown, { linkClasses, blockClasses });
+export function createMarkdown({ linkClasses = [], blockClasses = [], onGapFixed } = {}) {
+    const markdown = MarkdownIt({ html: true }).use(layoutMarkdown, { linkClasses, blockClasses, ...(onGapFixed ? { onGapFixed } : {}) });
     return {
         markdown,
-        render: (source) => markdown.render(String(source ?? '')),
+        render: (source, env) => markdown.render(String(source ?? ''), env),
         blockGaps(source) {
             const parse = (text) => markdown.parse(text, { blockGapsQuiet: true });
             return gapsInTokens(parse(String(source ?? '')), parse);
         },
-        renderBlock: (site, filePath) => markdown.render(readBlockSync(site, filePath).body)
+        // The text with the blank lines a fence or styled link needs put in (what the build does as well), and what could not be fixed.
+        blockGapFix(source) {
+            return fixBlockGaps(String(source ?? ''), (text) => markdown.parse(text, { blockGapsQuiet: true }));
+        },
+        renderBlock: (site, filePath) => markdown.render(readBlockSync(site, filePath).body, { page: { inputPath: String(filePath ?? '') } })
     };
 }
