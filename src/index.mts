@@ -4,7 +4,7 @@ import { buildBreadcrumbs } from './rules/breadcrumbs.mjs';
 import { createMarkdown, slotDirectories, slotGlob } from './rules/blocks.mjs';
 import { escapeMarkdownTags } from './rules/include-tags.mjs';
 import { layoutMarkdown } from './rules/layout-markdown.mjs';
-import { readLinkClassOptions } from './rules/link-classes.mjs';
+import { readBlockClassOptions, readLinkClassOptions } from './rules/link-classes.mjs';
 import { isList, isRecord } from './rules/values.mjs';
 
 export { bundleAssets, leftoverImports } from './bundle.mjs';
@@ -13,7 +13,7 @@ export { blockGapText, gapsInTokens } from './rules/block-gaps.mjs';
 export { buildBreadcrumbs } from './rules/breadcrumbs.mjs';
 export { createMarkdown, slotDirectories, slotGlob } from './rules/blocks.mjs';
 export { layoutMarkdown } from './rules/layout-markdown.mjs';
-export { readLinkClassOptions } from './rules/link-classes.mjs';
+export { blockClassOptions, readBlockClassOptions, readLinkClassOptions } from './rules/link-classes.mjs';
 export { escapeMarkdownTags, markdownTags } from './rules/include-tags.mjs';
 
 // The subset of Eleventy's configuration API the blocks use.
@@ -73,7 +73,8 @@ export function contentBlocks(config: ContentBlocksConfig, options: ContentBlock
   const edit = options.edit ?? false;
   const scriptTag = options.scriptTag ?? '';
   const linkClasses = readLinkClassOptions(srcDir);
-  const markdown = createMarkdown({ linkClasses });
+  const blockClasses = readBlockClassOptions(srcDir);
+  const markdown = createMarkdown({ linkClasses, blockClasses });
 
   // Card files (`_slots`) are rendered into pages and are not pages.
   config.ignores.add(slotGlob(src));
@@ -83,7 +84,7 @@ export function contentBlocks(config: ContentBlocksConfig, options: ContentBlock
     url, title, pages: collection.map((item) => ({ url: item.url, title: item.data.title })),
     labels: navigationLabels(navigation)
   }));
-  config.amendLibrary('md', (md) => md.use(layoutMarkdown, { linkClasses }));
+  config.amendLibrary('md', (md) => md.use(layoutMarkdown, { linkClasses, blockClasses }));
   // A Markdown page may include a shared piece of the site (`{% include "layouts/nav.njk" %}`). Nunjucks renders that tag, and every other
   // tag is made literal text first, so Markdown stays editorial text.
   config.addPreprocessor('scmsMarkdownTags', 'md', (data, content) => escapeMarkdownTags(content));

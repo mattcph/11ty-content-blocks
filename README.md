@@ -8,7 +8,7 @@ It works with Eleventy 3 and Node 22 or later. It does not need any other servic
 
 | Part | What it does |
 | --- | --- |
-| Markdown rules | `::: columns`, `::: column`, `::: band`, `::: sand`, `::: faqs`, `::: table`, `::: button`, links that open in a new tab (`{target=_blank}`), link styles named in the site's own CSS, and a report of any fence that is not set off by blank lines. |
+| Markdown rules | `::: columns`, `::: column`, `::: band`, `::: sand`, `::: faqs`, `::: table`, `::: button`, links that open in a new tab (`{target=_blank}`), link styles and block classes named in the site's own CSS, and a report of any fence that is not set off by blank lines. |
 | Card files | A Markdown file in a `_slots` folder that a template renders into a page with the `renderMarkdownFile` filter. |
 | Navigation | `{% contentBlocksNavigation %}` prints the menu from the site's `navigation` data, and `{% contentBlocksBreadcrumbs %}` prints the trail. |
 | CSS | `11ty-content-blocks/css`: the blocks, the menu and the trail, themed with `--cb-*` custom properties. |
@@ -89,6 +89,12 @@ The CSS has no `@layer`, so it behaves as ordinary rules. A site that wants its 
 - A `.container` for the page width, and the page's own type and spacing.
 - `navigation` data: a list of `{ title, url, summary?, image?, children: [{ title, url, summary?, icon? }] }`.
 - For a link style such as `button button-cta`, a file `src/assets/css/link-classes.css` that declares it, as a selector made only of classes. The Markdown rules accept only the link classes that file declares.
+
+### Block classes
+
+A fence or an image can take a class the site declares: `::: band .hero`, `::: columns 3 .features`, `::: column sand .highlight`, `::: faqs .dark`, `::: table .wide Title`, `::: sand file .hero`, and `![alt](/a.png){class=rounded}` (several names are separated by spaces). The block keeps its own class (`band`, `grid-3`, `faqs`, `data`) first and the chosen classes after it: `<section class="band hero">`. An `#id` and a column count can stand anywhere among them.
+
+A class counts only if `src/assets/css/block-classes.css` declares it as a selector made only of classes (`.hero {}`; `.hero.dark {}` declares both names). A fence class the file does not declare is not written, and a word that looks like one stays where it was (a table title `.NET versions` is still a title). An image class the file does not declare stays in the text as `{class=name}`, as an undeclared link class does. A site without the file offers none. `readBlockClassOptions(sourceDir)` gives a site's list for an editor, and `createMarkdown` and `layoutMarkdown` take it as `blockClasses`.
 
 ### Card files
 

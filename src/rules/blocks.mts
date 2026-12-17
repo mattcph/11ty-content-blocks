@@ -29,9 +29,9 @@ export function slotDirectories(sourceDir: string) {
   return found;
 }
 
-// One renderer per site: the class names a link may carry come from that site's own stylesheet.
-export function createMarkdown({ linkClasses = [] }: { linkClasses?: readonly string[] } = {}) {
-  const markdown = MarkdownIt({ html: true }).use(layoutMarkdown, { linkClasses });
+// One renderer per site: the class names a link, a fence or an image may carry come from that site's own stylesheets.
+export function createMarkdown({ linkClasses = [], blockClasses = [] }: { linkClasses?: readonly string[]; blockClasses?: readonly string[] } = {}) {
+  const markdown = MarkdownIt({ html: true }).use(layoutMarkdown, { linkClasses, blockClasses });
   return {
     markdown,
     render: (source: unknown) => markdown.render(String(source ?? '')),

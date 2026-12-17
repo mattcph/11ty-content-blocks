@@ -1,0 +1,12 @@
+/* A block class is a selector made only of classes: its name is the class.
+   A fence (`::: band .highlight`) or an image (`{class=rounded}`) may take a class this file declares, and no other.
+   Declare the class here and style it here or anywhere the page loads. */
+
+.highlight {
+  background: #fff7e0;
+  border-left: 4px solid #e0a100;
+}
+
+.rounded {
+  border-radius: 16px;
+}

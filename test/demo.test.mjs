@@ -13,9 +13,9 @@ test('the demo site builds with one CSS file and one JavaScript file, and shows 
   assert.equal(run.status, 0, run.stdout + run.stderr);
   const out = join(root, 'demo', 'dist');
   const assets = readdirSync(join(out, 'assets'), { recursive: true }).filter((name) => /\.(css|js)$/.test(name)).sort();
-  assert.deepEqual(assets, ['css/link-classes.css', 'demo.css', 'demo.js']);
+  assert.deepEqual(assets, ['css/block-classes.css', 'css/link-classes.css', 'demo.css', 'demo.js']);
   const blocks = readFileSync(join(out, 'blocks', 'index.html'), 'utf8');
-  for (const marker of ['class="grid-2"', 'class="grid-3"', 'class="grid-5"', 'class="band"', 'class="sand', 'class="data"', 'class="faqs"', 'button button-cta', 'target="_blank" rel="noopener noreferrer"']) {
+  for (const marker of ['class="grid-2"', 'class="grid-3"', 'class="grid-5"', 'class="band"', 'class="band highlight"', 'class="sand', 'class="data"', 'class="faqs"', 'button button-cta', 'target="_blank" rel="noopener noreferrer"']) {
     assert.ok(blocks.includes(marker), marker);
   }
   assert.match(blocks, /<nav class="nav-bar" id="site-nav"/);

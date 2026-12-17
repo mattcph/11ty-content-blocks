@@ -26,19 +26,27 @@ const fence = (line: string) => {
   return { name, args };
 };
 
-const parsedArgs = (args: readonly string[]) => {
+// What follows a fence's name: an `#id`, `.class` names the site declares in its block classes, and the rest (a column count, an icon, a table's
+// title). A `.word` the site does not declare is not a class: it stays in the rest, so a title such as `.NET versions` is still a title.
+const parsedArgs = (args: readonly string[], classNames: ReadonlySet<string> = noClasses) => {
   let id = "";
+  const classes: string[] = [];
   const rest = [];
   for (const arg of args) {
     if (!id && /^#[A-Za-z][\w:-]*$/.test(arg)) id = arg.slice(1);
+    else if (arg.startsWith(".") && classNames.has(arg.slice(1))) { if (!classes.includes(arg.slice(1))) classes.push(arg.slice(1)); }
     else rest.push(arg);
   }
-  return { id, rest };
+  return { id, classes, rest };
 };
+
+const noClasses: ReadonlySet<string> = new Set();
+// A block's own class names first, then the classes the editor chose.
+const classList = (own: string, classes: readonly string[]) => [own, ...classes].filter(Boolean).join(" ");
 
 const attr = (name: string, value: string) => value ? ` ${name}="${value.replace(/[&"]/g, char => char === "&" ? "&amp;" : "&quot;")}"` : "";
 
-const splitColumns = (content: string) => {
+const splitColumns = (content: string, classNames: ReadonlySet<string>) => {
   const parts: { klass: string; content: string }[] = [];
   let depth = 0;
   let current: string[] = [];
@@ -52,7 +60,7 @@ const splitColumns = (content: string) => {
     const token = fence(line);
     if (token && depth === 0 && token.name === "column") {
       push();
-      klass = token.args.includes("sand") ? "sand" : "";
+      klass = classList(token.args.includes("sand") ? "sand" : "", parsedArgs(token.args, classNames).classes);
       continue;
     }
     if (token && NAMES.has(token.name)) depth += 1;
@@ -68,24 +76,24 @@ const labelEmptyImageLinks = (html: string) => {
   if (!heading?.[1]) return html;
   const label = heading[1].replace(/<[^>]+>/g, "").trim();
   if (!label) return html;
-  return html.replace(/<a href="([^"]*)"><img src="([^"]*)" alt=""><\/a>/g, (_match, href: string, src: string) =>
-    `<a href="${href}"${attr("aria-label", label)}><img src="${src}" alt=""></a>`);
+  return html.replace(/<a href="([^"]*)"><img ([^>]*? alt=""[^>]*)><\/a>/g, (_match, href: string, image: string) =>
+    `<a href="${href}"${attr("aria-label", label)}><img ${image}></a>`);
 };
 
-const renderColumns = (md: MarkdownIt, count: number, id: string, content: string) => {
+const renderColumns = (md: MarkdownIt, count: number, id: string, classes: readonly string[], content: string, classNames: ReadonlySet<string>) => {
   const tag = count > 2 ? "article" : "div";
-  const cells = splitColumns(content).map(part => {
+  const cells = splitColumns(content, classNames).map(part => {
     const html = md.render(part.content).trim();
     return `<${tag}${attr("class", part.klass)}>${count === 3 ? labelEmptyImageLinks(html) : html}</${tag}>`;
   }).join("");
-  return `<div class="grid-${count}"${attr("id", id)}>${cells}</div>\n`;
+  return `<div${attr("class", classList(`grid-${count}`, classes))}${attr("id", id)}>${cells}</div>\n`;
 };
 
 // A row is cells split on `|`; `\|` is a literal bar. A second row of dashes (`--- | ---`) makes the first row a header.
 const tableCells = (line: string) => line.split(/(?<!\\)\|/).map(cell => cell.replace(/\\\|/g, "|").trim());
 const separatorRow = (cells: string[]) => cells.length > 0 && cells.every(cell => /^:?-{3,}:?$/.test(cell));
 
-const renderTable = (md: MarkdownIt, title: string, id: string, content: string) => {
+const renderTable = (md: MarkdownIt, title: string, id: string, classes: readonly string[], content: string) => {
   const rows = content.split("\n").map(line => line.trim()).filter(line => line.includes("|")).map(tableCells);
   const header = rows[1] && separatorRow(rows[1]) ? rows[0] : null;
   const body = header ? rows.slice(2) : rows;
@@ -93,35 +101,35 @@ const renderTable = (md: MarkdownIt, title: string, id: string, content: string)
   const cell = (tag: string, text: string | undefined) => `<${tag}>${md.renderInline(text || "")}</${tag}>`;
   const line = (tag: string, cells: string[]) => `<tr>${Array.from({ length: width }, (_, index) => cell(tag, cells[index])).join("")}</tr>`;
   const head = `<tr><th colspan="${width}">${md.renderInline(title)}</th></tr>${header ? line("th", header) : ""}`;
-  return `<table class="data"${attr("id", id)}><thead>${head}</thead><tbody>${body.map(row => line("td", row)).join("")}</tbody></table>\n`;
+  return `<table${attr("class", classList("data", classes))}${attr("id", id)}><thead>${head}</thead><tbody>${body.map(row => line("td", row)).join("")}</tbody></table>\n`;
 };
 
-const renderFaqs = (md: MarkdownIt, content: string) => {
+const renderFaqs = (md: MarkdownIt, classes: readonly string[], content: string) => {
   const items = content.split(/^(?=###\s+)/m).map(part => part.trim()).filter(Boolean);
   const html = items.map(part => {
     const match = part.match(/^###\s+([^\n]+)\n([\s\S]*)$/);
     if (match?.[1] === undefined || match[2] === undefined) return md.render(part);
     return `<details><summary>${md.renderInline(match[1].trim())}</summary><div><div>${md.render(match[2])}</div></div></details>`;
   }).join("");
-  return `<div class="faqs">${html}</div>\n`;
+  return `<div${attr("class", classList("faqs", classes))}>${html}</div>\n`;
 };
 
 const safeUrl = (url: string) => /^(\/|https?:\/\/)/.test(url) && !/[\s"'<>]/.test(url) ? url : "";
 
-const renderBlock = (md: MarkdownIt, info: string, content: string) => {
+const renderBlock = (md: MarkdownIt, info: string, content: string, classNames: ReadonlySet<string>) => {
   const [name, ...args] = info.trim().split(/\s+/);
-  const { id, rest } = parsedArgs(args);
+  const { id, classes, rest } = parsedArgs(args, classNames);
   if (name === "columns") {
     const count = rest[0] === "5" ? 5 : rest[0] === "4" ? 4 : rest[0] === "3" ? 3 : 2;
-    return renderColumns(md, count, id, content);
+    return renderColumns(md, count, id, classes, content, classNames);
   }
-  if (name === "band") return `<section class="band"${attr("id", id)}>${md.render(content)}</section>\n`;
+  if (name === "band") return `<section${attr("class", classList("band", classes))}${attr("id", id)}>${md.render(content)}</section>\n`;
   if (name === "sand") {
     const icon = rest[0] && Object.hasOwn(ICONS, rest[0]) ? ICONS[rest[0]] ?? "" : "";
-    return `<article class="grid-2 sand">${icon}<div>${md.render(content)}</div></article>\n`;
+    return `<article${attr("class", classList("grid-2 sand", classes))}>${icon}<div>${md.render(content)}</div></article>\n`;
   }
-  if (name === "faqs") return renderFaqs(md, content);
-  if (name === "table") return renderTable(md, rest.join(" "), id, content);
+  if (name === "faqs") return renderFaqs(md, classes, content);
+  if (name === "table") return renderTable(md, rest.join(" "), id, classes, content);
   if (name === "button") {
     const href = safeUrl(rest[0] || "");
     const label = md.renderInline(content.trim());
@@ -162,6 +170,22 @@ function linkClassRule(linkClassNames: ReadonlySet<string>) {
   };
 }
 
+// `{class=name}` after an image sets that class (one name, or several separated by spaces), but only for names the site declares for its blocks.
+function imageClassRule(blockClassNames: ReadonlySet<string>) {
+  return function markImageClass(state: StateInline, silent: boolean) {
+    const match = state.src.slice(state.pos).match(classArgument);
+    if (!match?.[1]) return false;
+    const names = match[1].split(" ");
+    if (!names.every((name) => blockClassNames.has(name))) return false;
+    const image = state.tokens.at(-1);
+    if (image?.type !== 'image') return false;
+    if (silent) return true;
+    image.attrSet('class', names.join(" "));
+    state.pos += match[0].length;
+    return true;
+  };
+}
+
 function loneClassedLink(token: Token | undefined) {
   if (!token || token.type !== 'inline' || !token.children) return false;
   const children = token.children.filter((child) => child.type !== 'text' || child.content.trim() !== '');
@@ -196,8 +220,11 @@ function markBlankTarget(state: StateInline, silent: boolean) {
   return true;
 }
 
-export function layoutMarkdown(md: MarkdownIt, options: { linkClasses?: readonly string[] } = {}) {
+// `linkClasses` are the styles a link may take (`{class=button button-cta}`); `blockClasses` are the class names a fence or an image may take
+// (`::: band .hero`, `![alt](src){class=rounded}`). Both come from the site's own stylesheets, so a class the site does not declare is never written.
+export function layoutMarkdown(md: MarkdownIt, options: { linkClasses?: readonly string[]; blockClasses?: readonly string[] } = {}) {
   const linkClassNames = new Set(options.linkClasses || []);
+  const blockClassNames: ReadonlySet<string> = new Set(options.blockClasses || []);
   md.block.ruler.before("fence", "layout_block", (state, startLine, endLine, silent) => {
     if ((state.sCount[startLine] ?? 0) - state.blkIndent >= 4) return false;
     const opening = fence(lineText(state, startLine));
@@ -227,7 +254,7 @@ export function layoutMarkdown(md: MarkdownIt, options: { linkClasses?: readonly
 
   md.renderer.rules.layout_block = (tokens, idx) => {
     const token = tokens[idx];
-    return token ? renderBlock(md, token.info, token.content) : '';
+    return token ? renderBlock(md, token.info, token.content, blockClassNames) : '';
   };
   md.core.ruler.push('block_gaps', (state) => {
     const env: unknown = state.env;
@@ -240,4 +267,5 @@ export function layoutMarkdown(md: MarkdownIt, options: { linkClasses?: readonly
   md.core.ruler.after('inline', 'unwrap_classed_link', unwrapLoneClassedLinks);
   md.inline.ruler.after('link', 'link_class', linkClassRule(linkClassNames));
   md.inline.ruler.after('link_class', 'link_blank_target', markBlankTarget);
+  md.inline.ruler.after('image', 'image_class', imageClassRule(blockClassNames));
 }

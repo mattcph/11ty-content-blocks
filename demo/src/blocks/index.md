@@ -159,6 +159,26 @@ Text inside the band.
 Text inside the band.
 :::
 
+## Block classes
+
+A fence or an image can take a class that the site declares in `assets/css/block-classes.css`. The class is written after the block's name, and an `#id` or a column count can stay where it was. A class the file does not declare is not written.
+
+```
+::: band .highlight
+## A highlighted band
+
+Text inside the band.
+:::
+
+![A photo](/assets/photo.svg){class=rounded}
+```
+
+::: band .highlight
+## A highlighted band
+
+Text inside the band.
+:::
+
 ## Sand rows
 
 `::: sand file` is a sand row with an icon. The icon is `file`, `list`, `image` or `archive`.
